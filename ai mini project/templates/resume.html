@@ -1,0 +1,155 @@
+{% extends "base.html" %}
+{% block title %}Resume Analyzer | BERT Resume Auditor{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <div class="card glass-card p-4 mb-4">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold text-gradient"><i class="fas fa-file-invoice me-2"></i>BERT Resume Analyzer & Auditor</h2>
+                        <p class="text-secondary">Audit technical skills, identify curriculum gaps, and classify resumes using fine-tuned BERT PEFT/LoRA adapters.</p>
+                    </div>
+
+                    <!-- File Upload Form -->
+                    <form action="/resume" method="POST" enctype="multipart/form-data" id="resume-upload-form">
+                        <div class="upload-zone" id="upload-zone">
+                            <i class="fas fa-cloud-upload-alt text-primary fs-1 mb-3"></i>
+                            <h5 class="fw-bold">Drag and drop your resume here</h5>
+                            <p class="text-muted small">Supports PDF, DOCX (Max size: 5MB)</p>
+                            <span class="btn btn-primary btn-sm px-4">Browse File</span>
+                            <input type="file" id="resume-file" name="resume" accept=".pdf,.docx,.doc" class="d-none">
+                        </div>
+                        
+                        <!-- Client-side validation display -->
+                        <div id="file-info-display" class="text-center"></div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm" id="analyze-btn" disabled>
+                                <i class="fas fa-magnifying-glass-chart me-2"></i> Analyze Resume
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Error display -->
+            {% if error %}
+            <div class="alert alert-danger mb-4 fade-in-up">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <!-- Result Dashboard (Renders if analysis exists) -->
+            {% if analysis %}
+            <div class="card glass-card p-4 fade-in-up mt-4">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <span class="badge bg-primary bg-opacity-10 text-primary mb-2 px-3 py-1 fw-bold fs-6">
+                            <i class="fas fa-microchip me-1"></i> Classified Profile: {{ analysis.domain }}
+                        </span>
+                        <h3 class="fw-bold mb-1">Resume Auditing Result</h3>
+                        <p class="text-muted small">Processed via BERT sequence classifiers</p>
+                    </div>
+
+                    <div class="row align-items-center mb-4 g-4 text-center text-md-start">
+                        <!-- Score meter -->
+                        <div class="col-md-4 text-center border-end border-light border-opacity-10">
+                            <h6 class="text-secondary fw-semibold mb-2">Resume Strength Score</h6>
+                            <div class="metric-value my-2 {% if analysis.score >= 80 %}text-success{% elif analysis.score >= 60 %}text-warning{% else %}text-danger{% endif %}">
+                                {{ analysis.score }}/100
+                            </div>
+                            <div class="progress mx-auto" style="height: 10px; max-width: 160px; border-radius: 10px;">
+                                <div class="progress-bar {% if analysis.score >= 80 %}bg-success{% elif analysis.score >= 60 %}bg-warning{% else %}bg-danger{% endif %}" 
+                                     role="progressbar" style="width: {{ analysis.score }}%" 
+                                     aria-valuenow="{{ analysis.score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+
+                        <!-- Statistics -->
+                        <div class="col-md-8">
+                            <div class="row g-2 text-center text-md-start">
+                                <div class="col-6 col-md-4">
+                                    <div class="p-2 bg-secondary bg-opacity-20 rounded border border-light border-opacity-10">
+                                        <small class="text-muted d-block">Word Count</small>
+                                        <span class="fw-bold fs-5">{{ analysis.word_count }}</span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="p-2 bg-secondary bg-opacity-20 rounded border border-light border-opacity-10">
+                                        <small class="text-muted d-block">Contact Info</small>
+                                        <span class="badge {% if analysis.has_contact %}bg-success{% else %}bg-danger{% endif %} mt-1">
+                                            {% if analysis.has_contact %}Found{% else %}Missing{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                                <div class="col-6 col-md-4">
+                                    <div class="p-2 bg-secondary bg-opacity-20 rounded border border-light border-opacity-10">
+                                        <small class="text-muted d-block">Parser Mode</small>
+                                        <span class="badge bg-primary mt-1">
+                                            {% if hardware.is_gpu %}GPU Mode{% else %}CPU Mode{% endif %}
+                                        </span>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Extracted and Missing Skills grids -->
+                    <div class="row mb-4 g-4">
+                        <div class="col-md-6">
+                            <div class="card card-success-custom h-100 p-3">
+                                <h6 class="fw-bold text-success-custom mb-3"><i class="fas fa-check-double me-2"></i>Identified Skills ({{ analysis.extracted_skills|length }})</h6>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% if analysis.extracted_skills %}
+                                        {% for skill in analysis.extracted_skills %}
+                                            <span class="badge badge-success-custom rounded-pill px-3 py-2 small">{{ skill }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="text-muted small">No technical skills detected in the document.</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="col-md-6">
+                            <div class="card card-danger-custom h-100 p-3">
+                                <h6 class="fw-bold text-danger-custom mb-3"><i class="fas fa-exclamation-triangle me-2"></i>Missing Skills ({{ analysis.missing_skills|length }})</h6>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% if analysis.missing_skills %}
+                                        {% for skill in analysis.missing_skills %}
+                                            <span class="badge badge-danger-custom rounded-pill px-3 py-2 small">{{ skill }}</span>
+                                        {% endfor %}
+                                    {% else %}
+                                        <span class="badge badge-success-custom rounded-pill px-3 py-2 small"><i class="fas fa-star me-1"></i>Perfect skill alignment!</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Actionable Suggestions -->
+                    <div class="card card-neutral-custom p-3 mb-4 rounded-3">
+                        <h5 class="fw-bold text-primary-custom mb-3"><i class="fas fa-route me-2"></i>Improvement Checklist</h5>
+                        <ul class="text-secondary mb-0 leading-relaxed small ps-3">
+                            {% for imp in analysis.improvements %}
+                                <li class="mb-2">{{ imp }}</li>
+                            {% endfor %}
+                        </ul>
+                    </div>
+
+                    <!-- Recommendations and prediction routes -->
+                    <div class="d-flex justify-content-end gap-3 mt-4">
+                        <a href="/recommendations?student_name=Resume_Candidate&cgpa=8.0&tech_skills=3&domain={{ analysis.domain }}&skills={{ analysis.extracted_skills|join(',') }}" class="btn btn-primary">
+                            <i class="fas fa-route me-1"></i> Career Recommendations
+                        </a>
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,121 @@
+{% extends "base.html" %}
+{% block title %}Placement Prediction | AI Placement Engine{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card glass-card p-4">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold text-gradient"><i class="fas fa-calculator me-2"></i>Placement Probability Predictor</h2>
+                        <p class="text-secondary">Evaluate student academic metrics and skill indicators using machine learning classifiers.</p>
+                    </div>
+
+                    <form action="/predict" method="POST" class="needs-validation" novalidate>
+                        <!-- Section 1: Demographics -->
+                        <h5 class="fw-bold text-primary border-bottom pb-2 mb-3"><i class="fas fa-user me-2"></i>Student Information</h5>
+                        <div class="row mb-4">
+                            <div class="col-md-12">
+                                <label for="student_name" class="form-label fw-semibold">Full Name</label>
+                                <div class="input-group">
+                                    <span class="input-group-text"><i class="fas fa-user-graduate"></i></span>
+                                    <input type="text" class="form-control" id="student_name" name="student_name" placeholder="John Doe" required>
+                                </div>
+                                <div class="invalid-feedback">Please enter the student's name.</div>
+                            </div>
+                        </div>
+
+                        <!-- Section 2: Academic Scores -->
+                        <h5 class="fw-bold text-primary border-bottom pb-2 mb-3"><i class="fas fa-graduation-cap me-2"></i>Academic Analytics</h5>
+                        <div class="row mb-4 g-3">
+                            <div class="col-md-6">
+                                <label for="cgpa" class="form-label fw-semibold">CGPA (out of 10.0)</label>
+                                <input type="number" class="form-control" id="cgpa" name="cgpa" step="0.01" min="1.0" max="10.0" placeholder="8.50" required>
+                                <div class="invalid-feedback">Please enter a valid CGPA between 1.0 and 10.0.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="attendance" class="form-label fw-semibold">Attendance (%)</label>
+                                <input type="number" class="form-control" id="attendance" name="attendance" step="0.1" min="0.0" max="100.0" placeholder="85.0" required>
+                                <div class="invalid-feedback">Please enter an attendance percentage between 0 and 100.</div>
+                            </div>
+                            <div class="col-md-12">
+                                <label for="aptitude_score" class="form-label fw-semibold">Aptitude Score (out of 100)</label>
+                                <input type="number" class="form-control" id="aptitude_score" name="aptitude_score" step="0.1" min="0.0" max="100.0" placeholder="78.5" required>
+                                <div class="invalid-feedback">Please enter an aptitude score between 0 and 100.</div>
+                            </div>
+                        </div>
+
+                        <!-- Section 3: Technical background -->
+                        <h5 class="fw-bold text-primary border-bottom pb-2 mb-3"><i class="fas fa-laptop-code me-2"></i>Skillsets & Projects</h5>
+                        <div class="row mb-4 g-3">
+                            <div class="col-md-6">
+                                <label for="technical_skills" class="form-label fw-semibold">Technical Skill Rating (1-5)</label>
+                                <select class="form-select" id="technical_skills" name="technical_skills" required>
+                                    <option value="" disabled selected>Select Rating</option>
+                                    <option value="1">1 - Beginner</option>
+                                    <option value="2">2 - Intermediate</option>
+                                    <option value="3">3 - Advanced</option>
+                                    <option value="4">4 - Proficient</option>
+                                    <option value="5">5 - Expert</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a technical skill rating.</div>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="communication_skills" class="form-label fw-semibold">Communication Skill Rating (1-5)</label>
+                                <select class="form-select" id="communication_skills" name="communication_skills" required>
+                                    <option value="" disabled selected>Select Rating</option>
+                                    <option value="1">1 - Needs Improvement</option>
+                                    <option value="2">2 - Basic</option>
+                                    <option value="3">3 - Professional</option>
+                                    <option value="4">4 - Fluent</option>
+                                    <option value="5">5 - Outstanding</option>
+                                </select>
+                                <div class="invalid-feedback">Please select a communication skill rating.</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="projects" class="form-label fw-semibold">Projects Completed</label>
+                                <input type="number" class="form-control" id="projects" name="projects" min="0" max="20" placeholder="3" required>
+                                <div class="invalid-feedback">Enter the number of projects (0 to 20).</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="internships" class="form-label fw-semibold">Internships Completed</label>
+                                <input type="number" class="form-control" id="internships" name="internships" min="0" max="10" placeholder="1" required>
+                                <div class="invalid-feedback">Enter the number of internships (0 to 10).</div>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="certifications" class="form-label fw-semibold">Certifications Count</label>
+                                <input type="number" class="form-control" id="certifications" name="certifications" min="0" max="10" placeholder="2" required>
+                                <div class="invalid-feedback">Enter the number of certifications (0 to 10).</div>
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                                <i class="fas fa-chart-line me-2"></i> Predict Placement Probability
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+// Bootstrap validation script
+(() => {
+  'use strict'
+  const forms = document.querySelectorAll('.needs-validation')
+  Array.from(forms).forEach(form => {
+    form.addEventListener('submit', event => {
+      if (!form.checkValidity()) {
+        event.preventDefault()
+        event.stopPropagation()
+      }
+      form.classList.add('was-validated')
+    }, false)
+  })
+})()
+</script>
+{% endblock %}

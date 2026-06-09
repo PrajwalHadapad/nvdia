@@ -1,0 +1,106 @@
+{% extends "base.html" %}
+{% block title %}Prediction Result | AI Placement Engine{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+            <div class="card glass-card overflow-hidden">
+                <!-- Color coding header based on status -->
+                <div class="py-4 text-center text-white" style="background: {% if result.placement_status == 'Placed' %}linear-gradient(135deg, #059669, #10b981){% else %}linear-gradient(135deg, #dc2626, #ef4444){% endif %};">
+                    <i class="{% if result.placement_status == 'Placed' %}fas fa-check-circle{% else %}fas fa-times-circle{% endif %} fs-1 mb-2"></i>
+                    <h2 class="fw-bold mb-0">Placement Forecast: {{ result.placement_status }}</h2>
+                </div>
+
+                <div class="card-body p-4">
+                    <div class="row mb-4 text-center">
+                        <div class="col-md-6 mb-3 mb-md-0 border-end border-light border-opacity-10">
+                            <h6 class="text-secondary fw-semibold">Placement Probability</h6>
+                            <div class="metric-value my-2 {% if result.placement_status == 'Placed' %}text-success{% else %}text-danger{% endif %}">
+                                {{ result.placement_probability }}%
+                            </div>
+                            <div class="progress mx-auto" style="height: 10px; max-width: 200px; border-radius: 10px;">
+                                <div class="progress-bar {% if result.placement_status == 'Placed' %}bg-success{% else %}bg-danger{% endif %}" 
+                                     role="progressbar" style="width: {{ result.placement_probability }}%" 
+                                     aria-valuenow="{{ result.placement_probability }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <h6 class="text-secondary fw-semibold">Model Confidence Score</h6>
+                            <div class="metric-value my-2 text-primary">
+                                {{ result.confidence_score }}%
+                            </div>
+                            <div class="progress mx-auto" style="height: 10px; max-width: 200px; border-radius: 10px;">
+                                <div class="progress-bar bg-primary" 
+                                     role="progressbar" style="width: {{ result.confidence_score }}%" 
+                                     aria-valuenow="{{ result.confidence_score }}" aria-valuemin="0" aria-valuemax="100"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recommendation Summary -->
+                    <div class="card card-neutral-custom mb-4 p-3 rounded-3">
+                        <h5 class="fw-bold text-primary-custom mb-2"><i class="fas fa-magic me-2"></i>AI Feedback & Strategy</h5>
+                        <p class="text-secondary mb-0 leading-relaxed">{{ result.recommendation_summary }}</p>
+                    </div>
+
+                    <!-- Input Parameters Table -->
+                    <div class="table-responsive mb-4">
+                        <table class="table table-bordered custom-table mb-0 text-center align-middle">
+                            <thead>
+                                <tr>
+                                    <th colspan="4" class="text-start bg-primary bg-opacity-10 text-primary-custom py-2 fw-bold">
+                                        <i class="fas fa-database me-2"></i>Evaluation Vector Parameters
+                                    </th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr>
+                                    <td class="fw-semibold text-secondary small bg-light bg-opacity-2">CGPA</td>
+                                    <td>{{ student.cgpa }}</td>
+                                    <td class="fw-semibold text-secondary small bg-light bg-opacity-2">Attendance</td>
+                                    <td>{{ student.attendance }}%</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-secondary small bg-light bg-opacity-2">Aptitude Score</td>
+                                    <td>{{ student.aptitude_score }}</td>
+                                    <td class="fw-semibold text-secondary small bg-light bg-opacity-2">Projects</td>
+                                    <td>{{ student.projects }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-secondary small bg-light bg-opacity-2">Internships</td>
+                                    <td>{{ student.internships }}</td>
+                                    <td class="fw-semibold text-secondary small bg-light bg-opacity-2">Certifications</td>
+                                    <td>{{ student.certifications }}</td>
+                                </tr>
+                                <tr>
+                                    <td class="fw-semibold text-secondary small bg-light bg-opacity-2">Tech Rating</td>
+                                    <td>{{ student.technical_skills }}/5</td>
+                                    <td class="fw-semibold text-secondary small bg-light bg-opacity-2">Comm Rating</td>
+                                    <td>{{ student.communication_skills }}/5</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mt-4 border-top border-light border-opacity-10 pt-3">
+                        <div class="small text-muted">
+                            <i class="fas fa-shield-halved me-1"></i> Classifier: <strong>{{ result.model_used }}</strong>
+                        </div>
+                        <div class="d-flex gap-3">
+                            <a href="/predict" class="btn btn-outline-secondary">
+                                <i class="fas fa-undo me-1"></i> New Prediction
+                            </a>
+                            <!-- Link directly to Recommendations for this student! -->
+                            <a href="/recommendations?student_name={{ student.student_name }}&cgpa={{ student.cgpa }}&tech_skills={{ student.technical_skills }}" class="btn btn-primary">
+                                <i class="fas fa-route me-1"></i> Generate AI Roadmap
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

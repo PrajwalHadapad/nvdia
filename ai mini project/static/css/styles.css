@@ -1,0 +1,409 @@
+/* Modern CSS System for AI-Powered Student Placement & Recommendation System */
+
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap');
+
+:root {
+    --font-heading: 'Space Grotesk', sans-serif;
+    --font-body: 'Outfit', sans-serif;
+    
+    /* Light Mode Tokens */
+    --bg-primary: #f8fafc;
+    --bg-secondary: #ffffff;
+    --bg-tertiary: #f1f5f9;
+    --text-primary: #0f172a;
+    --text-secondary: #475569;
+    --text-muted: #64748b;
+    --border-color: #e2e8f0;
+    
+    /* Core Branding Colors - Navy & Gold/Amber Accent */
+    --primary: #1e3a8a;
+    --primary-light: #3b82f6;
+    --primary-glow: rgba(30, 58, 138, 0.15);
+    --accent: #f59e0b;
+    --accent-light: #fbbf24;
+    --accent-glow: rgba(245, 158, 11, 0.2);
+    
+    /* Glassmorphism settings */
+    --glass-bg: rgba(255, 255, 255, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.4);
+    --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.08);
+    
+    /* Status Colors */
+    --success: #10b981;
+    --danger: #ef4444;
+    --warning: #f59e0b;
+    --info: #06b6d4;
+    
+    --radius-sm: 8px;
+    --radius-md: 16px;
+    --radius-lg: 24px;
+    
+    --transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+[data-theme="dark"] {
+    /* Dark Mode Tokens */
+    --bg-primary: #0b0f19;
+    --bg-secondary: #111827;
+    --bg-tertiary: #1f2937;
+    --text-primary: #f8fafc;
+    --text-secondary: #cbd5e1;
+    --text-muted: #94a3b8;
+    --border-color: #374151;
+    
+    --primary: #3b82f6;
+    --primary-light: #60a5fa;
+    --primary-glow: rgba(59, 130, 246, 0.25);
+    --accent: #fbbf24;
+    --accent-light: #fcd34d;
+    --accent-glow: rgba(251, 191, 36, 0.25);
+    
+    --glass-bg: rgba(17, 24, 39, 0.65);
+    --glass-border: rgba(255, 255, 255, 0.08);
+    --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+}
+
+body {
+    background-color: var(--bg-primary);
+    color: var(--text-primary);
+    font-family: var(--font-body);
+    transition: var(--transition);
+    overflow-x: hidden;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+}
+
+h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+    font-weight: 700;
+}
+
+/* Glassmorphism Utility */
+.glass-card {
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border: 1px solid var(--glass-border);
+    box-shadow: var(--glass-shadow);
+    border-radius: var(--radius-md);
+    transition: var(--transition);
+}
+
+.glass-card:hover {
+    transform: translateY(-4px);
+    box-shadow: 0 12px 40px 0 rgba(31, 38, 135, 0.15);
+}
+
+/* Glowing Border Effect for Featured cards */
+.glow-card {
+    position: relative;
+}
+
+.glow-card::after {
+    content: '';
+    position: absolute;
+    inset: -1px;
+    border-radius: var(--radius-md);
+    background: linear-gradient(135deg, var(--primary), var(--accent));
+    z-index: -1;
+    opacity: 0.15;
+    transition: var(--transition);
+}
+
+.glow-card:hover::after {
+    opacity: 0.4;
+}
+
+/* Dynamic Buttons */
+.btn-primary {
+    background: linear-gradient(135deg, var(--primary), var(--primary-light));
+    border: none;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 1.5rem;
+    box-shadow: 0 4px 14px 0 var(--primary-glow);
+    transition: var(--transition);
+}
+
+.btn-primary:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px 0 var(--primary-glow);
+    background: linear-gradient(135deg, var(--primary-light), var(--primary));
+}
+
+.btn-accent {
+    background: linear-gradient(135deg, var(--accent), var(--accent-light));
+    color: #1e293b;
+    border: none;
+    font-family: var(--font-heading);
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    padding: 0.6rem 1.5rem;
+    box-shadow: 0 4px 14px 0 var(--accent-glow);
+    transition: var(--transition);
+}
+
+.btn-accent:hover {
+    color: #0f172a;
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px 0 var(--accent-glow);
+}
+
+/* Theme Toggle Button */
+.theme-toggle {
+    cursor: pointer;
+    font-size: 1.25rem;
+    width: 40px;
+    height: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    transition: var(--transition);
+}
+
+.theme-toggle:hover {
+    background: var(--border-color);
+    transform: scale(1.1);
+}
+
+/* Animations */
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.fade-in-up {
+    animation: fadeInUp 0.6s ease-out forwards;
+}
+
+/* Responsive Customization */
+.nav-link {
+    font-weight: 500;
+    color: var(--text-secondary);
+    transition: var(--transition);
+    border-bottom: 2px solid transparent;
+}
+
+.nav-link:hover, .nav-link.active {
+    color: var(--primary) !important;
+}
+
+.nav-link.active {
+    border-bottom: 2px solid var(--primary);
+}
+
+/* Hero Section */
+.hero-section {
+    background: radial-gradient(circle at 10% 20%, rgba(30, 58, 138, 0.05) 0%, rgba(245, 158, 11, 0.05) 90.1%);
+    border-radius: var(--radius-lg);
+    padding: 4rem 2rem;
+    margin-bottom: 3rem;
+}
+
+/* Custom dashboard styles */
+.metric-card {
+    padding: 1.5rem;
+    border-radius: var(--radius-md);
+}
+
+.metric-value {
+    font-size: 2.25rem;
+    font-weight: 800;
+    font-family: var(--font-heading);
+}
+
+/* Form Styles */
+.form-control, .form-select {
+    background-color: var(--bg-tertiary);
+    border: 1px solid var(--border-color);
+    color: var(--text-primary);
+    border-radius: var(--radius-sm);
+    padding: 0.75rem 1rem;
+    transition: var(--transition);
+}
+
+.form-control:focus, .form-select:focus {
+    background-color: var(--bg-secondary);
+    border-color: var(--primary);
+    box-shadow: 0 0 0 3px var(--primary-glow);
+    color: var(--text-primary);
+}
+
+/* Tables for Admin Dashboard */
+.table-responsive {
+    border-radius: var(--radius-md);
+    overflow: hidden;
+}
+
+.custom-table {
+    color: var(--text-primary);
+    background-color: var(--bg-secondary);
+}
+
+.custom-table th {
+    background-color: var(--bg-tertiary);
+    color: var(--text-secondary);
+    font-family: var(--font-heading);
+    font-weight: 600;
+    border-bottom: 2px solid var(--border-color);
+}
+
+.custom-table td {
+    border-color: var(--border-color);
+    background-color: var(--bg-secondary);
+}
+
+/* Upload zone */
+.upload-zone {
+    border: 2px dashed var(--border-color);
+    border-radius: var(--radius-md);
+    padding: 3rem 1.5rem;
+    text-align: center;
+    background: var(--bg-tertiary);
+    cursor: pointer;
+    transition: var(--transition);
+}
+
+.upload-zone:hover {
+    border-color: var(--primary);
+    background: rgba(30, 58, 138, 0.03);
+}
+
+/* Badges styling */
+.badge-custom {
+    padding: 0.5em 0.85em;
+    border-radius: 20px;
+    font-weight: 500;
+}
+
+.footer {
+    margin-top: auto;
+    background-color: var(--bg-secondary);
+    border-top: 1px solid var(--border-color);
+}
+
+/* High-Contrast Card & Badge Utilities for Resume / Recommendations / Results */
+.card-success-custom {
+    background: rgba(16, 185, 129, 0.08) !important;
+    border: 1px solid rgba(16, 185, 129, 0.25) !important;
+}
+.card-danger-custom {
+    background: rgba(239, 68, 68, 0.08) !important;
+    border: 1px solid rgba(239, 68, 68, 0.25) !important;
+}
+.card-primary-custom {
+    background: rgba(59, 130, 246, 0.08) !important;
+    border: 1px solid rgba(59, 130, 246, 0.25) !important;
+}
+.card-warning-custom {
+    background: rgba(245, 158, 11, 0.08) !important;
+    border: 1px solid rgba(245, 158, 11, 0.25) !important;
+}
+.card-info-custom {
+    background: rgba(6, 182, 212, 0.08) !important;
+    border: 1px solid rgba(6, 182, 212, 0.25) !important;
+}
+.card-neutral-custom {
+    background: var(--bg-tertiary) !important;
+    border: 1px solid var(--border-color) !important;
+}
+
+/* Custom High-Contrast Badges */
+.badge-success-custom {
+    background: rgba(16, 185, 129, 0.15) !important;
+    color: #10b981 !important;
+    border: 1px solid rgba(16, 185, 129, 0.3) !important;
+    font-weight: 500;
+}
+[data-theme="dark"] .badge-success-custom {
+    color: #34d399 !important;
+}
+
+.badge-danger-custom {
+    background: rgba(239, 68, 68, 0.15) !important;
+    color: #ef4444 !important;
+    border: 1px solid rgba(239, 68, 68, 0.3) !important;
+    font-weight: 500;
+}
+[data-theme="dark"] .badge-danger-custom {
+    color: #fca5a5 !important;
+}
+
+.badge-primary-custom {
+    background: rgba(59, 130, 246, 0.15) !important;
+    color: #3b82f6 !important;
+    border: 1px solid rgba(59, 130, 246, 0.3) !important;
+    font-weight: 500;
+}
+[data-theme="dark"] .badge-primary-custom {
+    color: #93c5fd !important;
+}
+
+.badge-warning-custom {
+    background: rgba(245, 158, 11, 0.15) !important;
+    color: #f59e0b !important;
+    border: 1px solid rgba(245, 158, 11, 0.3) !important;
+    font-weight: 500;
+}
+[data-theme="dark"] .badge-warning-custom {
+    color: #fcd34d !important;
+}
+
+.badge-info-custom {
+    background: rgba(6, 182, 212, 0.15) !important;
+    color: #06b6d4 !important;
+    border: 1px solid rgba(6, 182, 212, 0.3) !important;
+    font-weight: 500;
+}
+[data-theme="dark"] .badge-info-custom {
+    color: #67e8f9 !important;
+}
+
+/* Explicit colors for card headings and texts */
+.text-success-custom {
+    color: #10b981 !important;
+}
+[data-theme="dark"] .text-success-custom {
+    color: #34d399 !important;
+}
+
+.text-danger-custom {
+    color: #ef4444 !important;
+}
+[data-theme="dark"] .text-danger-custom {
+    color: #fca5a5 !important;
+}
+
+.text-primary-custom {
+    color: var(--primary) !important;
+}
+[data-theme="dark"] .text-primary-custom {
+    color: #60a5fa !important;
+}
+
+.text-warning-custom {
+    color: #f59e0b !important;
+}
+[data-theme="dark"] .text-warning-custom {
+    color: #fcd34d !important;
+}
+
+.text-info-custom {
+    color: #06b6d4 !important;
+}
+[data-theme="dark"] .text-info-custom {
+    color: #67e8f9 !important;
+}
+

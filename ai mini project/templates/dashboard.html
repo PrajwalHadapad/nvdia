@@ -1,0 +1,263 @@
+{% extends "base.html" %}
+{% block title %}Dashboard Analytics | AI Placement Engine{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="row mb-4">
+        <div class="col-12 text-center text-md-start">
+            <h1 class="fw-bold text-gradient mb-2">System Analytics & Visualizations</h1>
+            <p class="lead text-secondary">Real-time statistics of predicted placement outcomes, resume scores, and performance trends.</p>
+            <hr class="my-4" style="border-color: var(--border-color);">
+        </div>
+    </div>
+
+    <!-- KPI Metrics Row -->
+    <div class="row g-4 mb-5">
+        <!-- KPI 1 -->
+        <div class="col-md-3 col-sm-6">
+            <div class="card glass-card metric-card text-center h-100">
+                <div class="text-secondary small fw-bold text-uppercase tracking-wider">Total Records</div>
+                <div class="metric-value my-2 text-primary" id="kpi-total-records">{{ stats.total_records }}</div>
+                <div class="small text-muted"><i class="fas fa-database me-1"></i>Stored in SQLite</div>
+            </div>
+        </div>
+        <!-- KPI 2 -->
+        <div class="col-md-3 col-sm-6">
+            <div class="card glass-card metric-card text-center h-100">
+                <div class="text-secondary small fw-bold text-uppercase tracking-wider">Avg Placement Probability</div>
+                <div class="metric-value my-2 text-success" id="kpi-avg-placement">{{ stats.avg_placement }}%</div>
+                <div class="small text-muted"><i class="fas fa-chart-pie me-1"></i>Aggregate Forecast</div>
+            </div>
+        </div>
+        <!-- KPI 3 -->
+        <div class="col-md-3 col-sm-6">
+            <div class="card glass-card metric-card text-center h-100">
+                <div class="text-secondary small fw-bold text-uppercase tracking-wider">Avg Resume Score</div>
+                <div class="metric-value my-2 text-warning" id="kpi-avg-resume">{{ stats.avg_resume }}%</div>
+                <div class="small text-muted"><i class="fas fa-file-alt me-1"></i>BERT Strength Audit</div>
+            </div>
+        </div>
+        <!-- KPI 4 -->
+        <div class="col-md-3 col-sm-6">
+            <div class="card glass-card metric-card text-center h-100">
+                <div class="text-secondary small fw-bold text-uppercase tracking-wider">Avg CGPA</div>
+                <div class="metric-value my-2 text-info" id="kpi-avg-cgpa">{{ stats.avg_cgpa }}</div>
+                <div class="small text-muted"><i class="fas fa-graduation-cap me-1"></i>Academic Baseline</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Charts Grid -->
+    <div class="row g-4 mb-5">
+        <!-- Chart 1: Placement Distribution -->
+        <div class="col-md-6">
+            <div class="card glass-card p-4 h-100">
+                <h5 class="fw-bold text-primary mb-3"><i class="fas fa-chart-pie me-2"></i>Placement Status Distribution</h5>
+                <div class="chart-container" style="position: relative; height:250px;">
+                    <canvas id="placementPieChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chart 2: Skill Analysis -->
+        <div class="col-md-6">
+            <div class="card glass-card p-4 h-100">
+                <h5 class="fw-bold text-primary mb-3"><i class="fas fa-star-half-alt me-2"></i>Student Skills Comparison</h5>
+                <div class="chart-container" style="position: relative; height:250px;">
+                    <canvas id="skillsRadarChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chart 3: Student Statistics -->
+        <div class="col-md-6">
+            <div class="card glass-card p-4 h-100">
+                <h5 class="fw-bold text-primary mb-3"><i class="fas fa-chart-bar me-2"></i>Academic Parameter Averages</h5>
+                <div class="chart-container" style="position: relative; height:250px;">
+                    <canvas id="statsBarChart"></canvas>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Chart 4: Performance Trends -->
+        <div class="col-md-6">
+            <div class="card glass-card p-4 h-100">
+                <h5 class="fw-bold text-primary mb-3"><i class="fas fa-chart-line me-2"></i>CGPA vs Placement Probability</h5>
+                <div class="chart-container" style="position: relative; height:250px;">
+                    <canvas id="trendsScatterChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<!-- Chart.js Library -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+    // Fetch stats data serialized from Flask
+    const chartData = {{ chart_data | tojson | safe }};
+    
+    // Global configurations for dynamic themes
+    let textPrimaryColor = getComputedStyle(document.documentElement).getPropertyValue('--text-primary').strip || '#0f172a';
+    let borderColor = getComputedStyle(document.documentElement).getPropertyValue('--border-color').strip || '#e2e8f0';
+
+    document.addEventListener('DOMContentLoaded', () => {
+        renderCharts();
+        
+        // Redraw on theme change
+        window.addEventListener('themeChanged', () => {
+            renderCharts();
+        });
+    });
+
+    function renderCharts() {
+        const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        const colorText = isDark ? '#cbd5e1' : '#0f172a';
+        const colorGrid = isDark ? '#374151' : '#e2e8f0';
+        
+        // 1. Placement status pie chart
+        const ctxPie = document.getElementById('placementPieChart').getContext('2d');
+        if (window.myPieChart) window.myPieChart.destroy();
+        window.myPieChart = new Chart(ctxPie, {
+            type: 'doughnut',
+            data: {
+                labels: ['Placed', 'Not Placed'],
+                datasets: [{
+                    data: [chartData.placed_count, chartData.not_placed_count],
+                    backgroundColor: ['#10b981', '#ef4444'],
+                    borderWidth: 1,
+                    borderColor: isDark ? '#111827' : '#ffffff'
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                    legend: {
+                        position: 'bottom',
+                        labels: { color: colorText }
+                    }
+                }
+            }
+        });
+        
+        // 2. Skills radar chart
+        const ctxRadar = document.getElementById('skillsRadarChart').getContext('2d');
+        if (window.myRadarChart) window.myRadarChart.destroy();
+        window.myRadarChart = new Chart(ctxRadar, {
+            type: 'bar',
+            data: {
+                labels: ['Technical Skill', 'Communication Skill'],
+                datasets: [{
+                    label: 'Average Score (out of 5)',
+                    data: [chartData.avg_tech, chartData.avg_comm],
+                    backgroundColor: ['#3b82f6', '#fbbf24'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        ticks: { color: colorText },
+                        grid: { color: colorGrid }
+                    },
+                    y: {
+                        min: 0,
+                        max: 5,
+                        ticks: { color: colorText },
+                        grid: { color: colorGrid }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+        
+        // 3. Stats bar chart
+        const ctxBar = document.getElementById('statsBarChart').getContext('2d');
+        if (window.myBarChart) window.myBarChart.destroy();
+        window.myBarChart = new Chart(ctxBar, {
+            type: 'bar',
+            data: {
+                labels: ['Projects', 'Certifications', 'Internships'],
+                datasets: [{
+                    label: 'Average Counts',
+                    data: [chartData.avg_projects, chartData.avg_certifications, chartData.avg_internships],
+                    backgroundColor: ['#06b6d4', '#ec4899', '#f59e0b'],
+                    borderRadius: 4
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        ticks: { color: colorText },
+                        grid: { color: colorGrid }
+                    },
+                    y: {
+                        beginAtZero: true,
+                        ticks: { color: colorText },
+                        grid: { color: colorGrid }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+        
+        // 4. Performance trends scatter chart
+        const ctxScatter = document.getElementById('trendsScatterChart').getContext('2d');
+        if (window.myScatterChart) window.myScatterChart.destroy();
+        
+        // Format scatter data
+        const scatterData = chartData.scatter_points.map(pt => ({ x: pt.cgpa, y: pt.probability }));
+        
+        window.myScatterChart = new Chart(ctxScatter, {
+            type: 'scatter',
+            data: {
+                datasets: [{
+                    label: 'Students',
+                    data: scatterData,
+                    backgroundColor: 'rgba(59, 130, 246, 0.6)',
+                    borderColor: '#3b82f6',
+                    pointRadius: 5
+                }]
+            },
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+                scales: {
+                    x: {
+                        title: { display: true, text: 'CGPA', color: colorText },
+                        ticks: { color: colorText },
+                        grid: { color: colorGrid }
+                    },
+                    y: {
+                        title: { display: true, text: 'Placement Prob (%)', color: colorText },
+                        min: 0,
+                        max: 100,
+                        ticks: { color: colorText },
+                        grid: { color: colorGrid }
+                    }
+                },
+                plugins: {
+                    legend: {
+                        display: false
+                    }
+                }
+            }
+        });
+    }
+</script>
+{% endblock %}

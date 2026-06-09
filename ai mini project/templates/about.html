@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}About | AI Placement & Recommendations{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="row mb-4">
+        <div class="col-12">
+            <h1 class="fw-bold text-gradient mb-2">Academic & AI Concepts</h1>
+            <p class="lead text-secondary">A deep dive into the engineering, architectures, and accelerators behind the placement engine.</p>
+            <hr class="my-4" style="border-color: var(--border-color);">
+        </div>
+    </div>
+
+    <!-- Section 1: Machine Learning Workflow & Concepts -->
+    <div class="row mb-5">
+        <div class="col-md-6 mb-4 mb-md-0">
+            <div class="card glass-card h-100 p-4">
+                <h3 class="fw-bold text-primary mb-3"><i class="fas fa-chart-bar me-2"></i>Machine Learning Workflow</h3>
+                <p class="text-secondary small">
+                    Our placement classification follows a rigorous data-driven lifecycle:
+                </p>
+                <ul class="text-secondary small ps-3">
+                    <li class="mb-2"><strong>Dataset Synthesis:</strong> A generated set of 5,000 students modeled on realistic university patterns.</li>
+                    <li class="mb-2"><strong>Data Cleaning:</strong> Handles missing values by imputation and filters out outlier boundaries.</li>
+                    <li class="mb-2"><strong>Feature Engineering:</strong> Computes derived attributes like the <em>Skill Ratio</em> to enhance the correlation between skills and placement outcomes.</li>
+                    <li class="mb-2"><strong>Feature Scaling:</strong> Normalizes inputs using a standard z-score scaler, ensuring models like Logistic Regression converge efficiently.</li>
+                    <li class="mb-2"><strong>Evaluation:</strong> Models are audited using standard classification metrics: Accuracy, Precision, Recall, F1, and Area Under ROC Curve (AUC).</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card glass-card h-100 p-4">
+                <h3 class="fw-bold text-success mb-3"><i class="fas fa-layer-group me-2"></i>Deep Learning & NLP</h3>
+                <p class="text-secondary small">
+                    Deep learning extends predictions to unstructured documents like resumes. Key components in this process include:
+                </p>
+                <ul class="text-secondary small ps-3">
+                    <li class="mb-2"><strong>Tokenization:</strong> Raw text is split into sub-word tokens via WordPiece, matching the dictionary structure of pretrained networks.</li>
+                    <li class="mb-2"><strong>Representation Learning:</strong> Tensors pass through layers of self-attention blocks to construct dense contextual embeddings.</li>
+                    <li class="mb-2"><strong>Sequence Classification:</strong> Aggregated representations are fed to classification heads (Softmax/Linear) to categorize resume records into functional career tracks.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 2: BERT & LoRA Fine-Tuning -->
+    <div class="row mb-5">
+        <div class="col-md-6 mb-4 mb-md-0">
+            <div class="card glass-card h-100 p-4">
+                <h3 class="fw-bold text-warning mb-3"><i class="fas fa-project-diagram me-2"></i>BERT Architecture</h3>
+                <p class="text-secondary small">
+                    <strong>BERT (Bidirectional Encoder Representations from Transformers)</strong> is a transformer encoder model. Unlike classical directional language models, BERT processes text sequences in both directions simultaneously.
+                </p>
+                <p class="text-secondary small">
+                    Through its Multi-Head Attention mechanism, the model tracks dependencies across all tokens, enabling accurate skill matching and classification based on contextual relevance rather than static keyword matching.
+                </p>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card glass-card h-100 p-4">
+                <h3 class="fw-bold text-info mb-3"><i class="fas fa-sliders-h me-2"></i>PEFT & LoRA Fine-Tuning</h3>
+                <p class="text-secondary small">
+                    Fine-tuning a transformer with millions of parameters is resource-intensive. To address this, we use **PEFT (Parameter-Efficient Fine-Tuning)** with **LoRA (Low-Rank Adaptation)**:
+                </p>
+                <ul class="text-secondary small ps-3">
+                    <li class="mb-2"><strong>Weight Decomposition:</strong> Freezes the base BERT weights and injects low-rank matrix pairs into attention projection heads.</li>
+                    <li class="mb-2"><strong>Drastic Reduction:</strong> Reduces trainable parameters by over 99%, lowering GPU memory requirements.</li>
+                    <li class="mb-2"><strong>Adapter Separation:</strong> Saves only the low-rank adapter weights. Base model weights remain static, enabling lightweight portability.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <!-- Section 3: GPU Computing & Architecture Diagram -->
+    <div class="row mb-5">
+        <div class="col-md-6 mb-4 mb-md-0">
+            <div class="card glass-card h-100 p-4">
+                <h3 class="fw-bold text-danger mb-3"><i class="fas fa-microchip me-2"></i>GPU Computing & Acceleration</h3>
+                <p class="text-secondary small">
+                    Deep learning computations rely heavily on matrix transformations. 
+                </p>
+                <p class="text-secondary small">
+                    Our platform integrates <strong>NVIDIA CUDA</strong> acceleration:
+                </p>
+                <ul class="text-secondary small ps-3">
+                    <li class="mb-2"><strong>Parallel Processing:</strong> CUDA allows thousands of tensor computations to execute concurrently across CUDA cores.</li>
+                    <li class="mb-2"><strong>Hardware Detection:</strong> Built-in device checks look for available GPU instances and run BERT/LoRA models on GPU if found.</li>
+                    <li class="mb-2"><strong>CPU Fallback:</strong> If CUDA is unavailable, the application runs on standard threads without crashing, ensuring cross-platform stability.</li>
+                </ul>
+            </div>
+        </div>
+        
+        <div class="col-md-6">
+            <div class="card glass-card h-100 p-4">
+                <h3 class="fw-bold text-primary mb-3"><i class="fas fa-sitemap me-2"></i>System Architecture</h3>
+                <div class="p-3 bg-secondary bg-opacity-40 rounded border border-secondary text-center">
+                    <div class="fw-bold text-primary small mb-2">System Workflows</div>
+                    <div class="row g-1 text-center small text-muted">
+                        <div class="col-3 border-end">
+                            <div class="fw-bold text-secondary">Web Form</div>
+                            <div style="font-size: 0.7rem;">Student Data</div>
+                        </div>
+                        <div class="col-3 border-end">
+                            <div class="fw-bold text-secondary">ML Predictor</div>
+                            <div style="font-size: 0.7rem;">Scikit-Learn</div>
+                        </div>
+                        <div class="col-3 border-end">
+                            <div class="fw-bold text-secondary">BERT/LoRA</div>
+                            <div style="font-size: 0.7rem;">Resume Parser</div>
+                        </div>
+                        <div class="col-3">
+                            <div class="fw-bold text-secondary">Generative</div>
+                            <div style="font-size: 0.7rem;">HF Recommendations</div>
+                        </div>
+                    </div>
+                    <div class="mt-3 text-start text-secondary" style="font-size: 0.75rem;">
+                        This system bridges structured academic data and unstructured resume texts, storing analytical summaries in SQLite and serving recommendations via the Flask backend.
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block title %}Admin Panel | AI Placement Engine{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <!-- Header banner -->
+    <div class="row mb-4">
+        <div class="col-md-8 text-center text-md-start">
+            <h1 class="fw-bold text-gradient mb-2">Administrative Dashboard</h1>
+            <p class="lead text-secondary">Manage student predictions, export analytics data, and audit pipeline machine learning models.</p>
+        </div>
+        <div class="col-md-4 text-center text-md-end d-flex align-items-center justify-content-center justify-content-md-end gap-2 mt-3 mt-md-0">
+            <!-- Export CSV -->
+            <a href="/admin/export" class="btn btn-outline-primary shadow-sm">
+                <i class="fas fa-file-csv me-1"></i> Export CSV Report
+            </a>
+        </div>
+    </div>
+    <hr class="my-4" style="border-color: var(--border-color);">
+
+
+
+    <!-- Pipeline Control Panel (Dataset & Retraining) -->
+    <div class="card glass-card p-4 mb-5">
+        <h5 class="fw-bold text-primary mb-3"><i class="fas fa-gears me-2"></i>Pipeline Control & Model Training</h5>
+        <p class="text-secondary small">
+            Generate the baseline placement dataset (5,000 records) and retrain the classification models. 
+            The system automatically compares Random Forest, Decision Tree, and Logistic Regression models and selects the best-performing one.
+        </p>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="p-3 bg-secondary bg-opacity-20 rounded border border-light border-opacity-10 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h6 class="fw-bold mb-1">Tabular Prediction Pipeline</h6>
+                        <small class="text-muted d-block mb-3">Model: {% if model_info %}{{ model_info.model_name }} (Accuracy: {{ (model_info.metrics.Accuracy*100)|round(2) }}%){% else %}Not Trained{% endif %}</small>
+                    </div>
+                    <form action="/admin/train-ml" method="POST">
+                        <button type="submit" class="btn btn-primary btn-sm w-100">
+                            <i class="fas fa-sync me-1"></i> Generate Dataset & Train ML Models
+                        </button>
+                    </form>
+                </div>
+            </div>
+            
+            <div class="col-md-6">
+                <div class="p-3 bg-secondary bg-opacity-20 rounded border border-light border-opacity-10 h-100 d-flex flex-column justify-content-between">
+                    <div>
+                        <h6 class="fw-bold mb-1">Deep Learning Resume Classifier</h6>
+                        <small class="text-muted d-block mb-3">Model: prajjwal1/bert-tiny + LoRA Adapter</small>
+                    </div>
+                    <form action="/admin/train-bert" method="POST">
+                        <button type="submit" class="btn btn-accent btn-sm w-100">
+                            <i class="fas fa-microchip me-1"></i> Run BERT-LoRA PEFT Fine-Tuning
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Student Records Table -->
+    <div class="card glass-card p-4">
+        <h5 class="fw-bold text-primary mb-3"><i class="fas fa-list-ul me-2"></i>Student Assessment Directory</h5>
+        
+        {% if records %}
+        <div class="table-responsive">
+            <table class="table table-hover custom-table align-middle text-center mb-0">
+                <thead>
+                    <tr>
+                        <th scope="col">ID</th>
+                        <th scope="col" class="text-start">Name</th>
+                        <th scope="col">CGPA</th>
+                        <th scope="col">Aptitude</th>
+                        <th scope="col">Projects</th>
+                        <th scope="col">Domain / Predicted Role</th>
+                        <th scope="col">Probability</th>
+                        <th scope="col">Forecast Status</th>
+                        <th scope="col">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for rec in records %}
+                    <tr>
+                        <td>{{ rec.id }}</td>
+                        <td class="text-start fw-semibold">{{ rec.student_name }}</td>
+                        <td>{{ rec.cgpa }}</td>
+                        <td>{{ rec.aptitude_score }}</td>
+                        <td>{{ rec.projects_completed }}</td>
+                        <td class="small text-muted">{{ rec.predicted_domain or 'Tabular Pred' }}</td>
+                        <td>
+                            {% if rec.placement_probability is not none %}
+                                {{ rec.placement_probability }}%
+                            {% else %}
+                                -
+                            {% endif %}
+                        </td>
+                        <td>
+                            {% if rec.placement_status == 'Placed' %}
+                                <span class="badge bg-success bg-opacity-10 text-success border border-success border-opacity-20 rounded-pill px-3 py-1">Placed</span>
+                            {% elif rec.placement_status == 'Not Placed' %}
+                                <span class="badge bg-danger bg-opacity-10 text-danger border border-danger border-opacity-20 rounded-pill px-3 py-1">Not Placed</span>
+                            {% else %}
+                                <span class="badge bg-secondary rounded-pill px-3 py-1">Analyzed</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <form action="/admin/delete/{{ rec.id }}" method="POST" class="d-inline" onsubmit="return confirm('Are you sure you want to delete this record?');">
+                                <button type="submit" class="btn btn-outline-danger btn-sm border-0" title="Delete Record">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-5 text-muted">
+            <i class="fas fa-folder-open fs-1 mb-3"></i>
+            <p>No assessment records available. Use the predict or resume modules to insert records.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+{% endblock %}

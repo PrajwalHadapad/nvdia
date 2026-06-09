@@ -1,0 +1,142 @@
+{% extends "base.html" %}
+{% block title %}Career Recommendations | AI Recommendation Engine{% endblock %}
+
+{% block content %}
+<div class="fade-in-up">
+    <div class="row justify-content-center">
+        <div class="col-lg-9">
+            <!-- Form Card -->
+            <div class="card glass-card p-4 mb-4">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <h2 class="fw-bold text-gradient"><i class="fas fa-route me-2"></i>AI Career Recommendation & Roadmap</h2>
+                        <p class="text-secondary">Generate personalized roadmaps, certification paths, and resources using Hugging Face text generation models.</p>
+                    </div>
+
+                    <form action="/recommendations" method="POST">
+                        <div class="row g-3 mb-3">
+                            <div class="col-md-6">
+                                <label for="student_name" class="form-label fw-semibold">Student Name</label>
+                                <input type="text" class="form-control" id="student_name" name="student_name" 
+                                       value="{{ request.values.get('student_name', '') }}" placeholder="Enter Student Name" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="domain" class="form-label fw-semibold">Target Career Domain</label>
+                                <select class="form-select" id="domain" name="domain" required>
+                                    <option value="" disabled {% if not request.values.get('domain') %}selected{% endif %}>Select Domain</option>
+                                    <option value="Software Engineer" {% if request.values.get('domain') == 'Software Engineer' or request.values.get('domain') == 'Software_Engineer' %}selected{% endif %}>Software Engineer</option>
+                                    <option value="Data Scientist" {% if request.values.get('domain') == 'Data Scientist' or request.values.get('domain') == 'Data_Scientist' %}selected{% endif %}>Data Scientist</option>
+                                    <option value="Web Developer" {% if request.values.get('domain') == 'Web Developer' or request.values.get('domain') == 'Web_Developer' %}selected{% endif %}>Web Developer</option>
+                                    <option value="DevOps Engineer" {% if request.values.get('domain') == 'DevOps Engineer' or request.values.get('domain') == 'DevOps_Engineer' %}selected{% endif %}>DevOps Engineer</option>
+                                </select>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="cgpa" class="form-label fw-semibold">Current CGPA</label>
+                                <input type="number" class="form-control" id="cgpa" name="cgpa" step="0.01" min="1.0" max="10.0" 
+                                       value="{{ request.values.get('cgpa', '8.0') }}" required>
+                            </div>
+                            <div class="col-md-6">
+                                <label for="skills" class="form-label fw-semibold">Current Skills (comma separated)</label>
+                                <input type="text" class="form-control" id="skills" name="skills" 
+                                       value="{{ request.values.get('skills', '') }}" placeholder="Python, Java, Git, HTML">
+                            </div>
+                        </div>
+
+                        <div class="d-grid mt-4">
+                            <button type="submit" class="btn btn-primary btn-lg shadow-sm">
+                                <i class="fas fa-magic me-2"></i> Generate AI Career Guidance
+                            </button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            <!-- Error display -->
+            {% if error %}
+            <div class="alert alert-danger mb-4 fade-in-up">
+                <i class="fas fa-exclamation-triangle me-2"></i>
+                {{ error }}
+            </div>
+            {% endif %}
+
+            <!-- Result Dashboard -->
+            {% if recommendation %}
+            <div class="card glass-card p-4 fade-in-up mt-4">
+                <div class="card-body">
+                    <div class="text-center mb-4">
+                        <span class="badge bg-primary bg-opacity-10 text-primary mb-2 px-3 py-1 fw-bold fs-6">
+                            <i class="fas fa-compass me-1"></i> Target Domain: {{ recommendation.target_domain }}
+                        </span>
+                        <h3 class="fw-bold mb-1">Career Development Roadmap</h3>
+                        <p class="text-muted small">Personalized advice for {{ recommendation.student_name }}</p>
+                    </div>
+
+                    <!-- GPT generated Guidance -->
+                    <div class="card card-neutral-custom p-3 mb-4 rounded-3">
+                        <h5 class="fw-bold text-primary-custom mb-2">
+                            <i class="fas fa-quote-left me-2"></i>AI Career Advisor Guidance
+                        </h5>
+                        <p class="text-secondary leading-relaxed mb-0" style="font-style: italic;">
+                            "{{ recommendation.guidance }}"
+                        </p>
+                    </div>
+
+                    <!-- Recommended items grid -->
+                    <div class="row mb-4 g-4">
+                        <!-- Technical Skills to target -->
+                        <div class="col-md-6">
+                            <div class="card card-primary-custom h-100 p-3">
+                                <h6 class="fw-bold text-primary-custom mb-3"><i class="fas fa-code me-2"></i>Target Technical Skills</h6>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for skill in recommendation.skills %}
+                                        <span class="badge badge-primary-custom rounded-pill px-3 py-2 small">{{ skill }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Certifications to target -->
+                        <div class="col-md-6">
+                            <div class="card card-warning-custom h-100 p-3">
+                                <h6 class="fw-bold text-warning-custom mb-3"><i class="fas fa-certificate me-2"></i>Target Certifications</h6>
+                                <div class="d-flex flex-wrap gap-2">
+                                    {% for cert in recommendation.certifications %}
+                                        <span class="badge badge-warning-custom rounded-pill px-3 py-2 small">{{ cert }}</span>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Learning roadmap timeline -->
+                    <div class="card card-neutral-custom p-4 rounded-3 mb-4">
+                        <h5 class="fw-bold text-primary-custom mb-4"><i class="fas fa-road me-2"></i>Step-by-Step Learning Timeline</h5>
+                        <div class="position-relative ps-4 border-start border-light border-opacity-10">
+                            {% for step in recommendation.roadmap %}
+                                <div class="mb-4 position-relative">
+                                    <div class="position-absolute bg-primary rounded-circle border border-light" 
+                                         style="width: 14px; height: 14px; left: -32px; top: 4px;"></div>
+                                    <h6 class="fw-bold text-primary-custom mb-1">Step {{ loop.index }}</h6>
+                                    <p class="text-secondary small mb-0">{{ step }}</p>
+                                </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <!-- Suggested internships -->
+                    <div class="card card-info-custom p-3 rounded-3">
+                        <h5 class="fw-bold text-info-custom mb-3"><i class="fas fa-briefcase me-2"></i>Recommended Internship Roles</h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for role in recommendation.internships %}
+                                <span class="badge badge-info-custom rounded-pill px-3 py-2 small">{{ role }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+</div>
+{% endblock %}
